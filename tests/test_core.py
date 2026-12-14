@@ -173,4 +173,32 @@ async def test_enriquecimento_resume_e_usa_cache():
     assert ok["dados"]["razao_social"].startswith("PETROLEO")
     assert "qsa" not in ok["dados"] and "ddd_telefone_1" not in ok["dados"]
     assert nao["status"] == "nao_encontrado"
-    assert len(chamadas) == 2  # a segunda consulta veio do cache
+    # 1 consulta para o CNPJ achado (a repetição veio do cache) + 2 fontes para o não achado
+    assert len(chamadas) == 3
+
+
+async def test_usa_a_fonte_reserva_quando_a_brasilapi_bloqueia():
+    def responder(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "brasilapi.com.br":
+            return httpx.Response(403)
+        return httpx.Response(200, json={"razao_social": "EMPRESA RESERVA", "uf": "SP"})
+
+    cliente = httpx.AsyncClient(transport=httpx.MockTransport(responder))
+    async with EnriquecedorCNPJ(cliente=cliente) as enr:
+        r = await enr.consultar("33000167000101")
+    await cliente.aclose()
+    assert r["status"] == "ok"
+    assert r["fonte"] == "minhareceita"
+    assert r["dados"]["razao_social"] == "EMPRESA RESERVA"
+
+
+async def test_erro_explica_o_que_falhou_em_cada_fonte():
+    def responder(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(403 if request.url.host == "brasilapi.com.br" else 503)
+
+    cliente = httpx.AsyncClient(transport=httpx.MockTransport(responder))
+    async with EnriquecedorCNPJ(cliente=cliente, tentativas=1) as enr:
+        r = await enr.consultar("33000167000101")
+    await cliente.aclose()
+    assert r["status"] == "erro"
+    assert "brasilapi: HTTP 403" in r["erro"] and "minhareceita: HTTP 503" in r["erro"]

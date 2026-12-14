@@ -36,6 +36,22 @@ def coletar_entradas(entrada: dict) -> list[str]:
     return unicos
 
 
+def campos_planos(r: dict) -> dict:
+    """Campos de primeiro nível para a tabela da Apify e para exportar em CSV/Excel."""
+    uf = r.get("uf") or {}
+    modelo = r.get("modelo") or {}
+    emitente = r.get("emitente") or {}
+    empresa = r.get("empresa") or {}
+    return {
+        "uf_sigla": uf.get("sigla"),
+        "ano_mes_emissao": (r.get("emissao") or {}).get("ano_mes"),
+        "modelo_sigla": modelo.get("sigla"),
+        "emitente_documento": emitente.get("formatado"),
+        "razao_social": empresa.get("razao_social"),
+        "situacao_cadastral": empresa.get("situacao_cadastral"),
+    }
+
+
 async def main() -> None:
     async with Actor:
         entrada = await Actor.get_input() or {}
@@ -92,6 +108,10 @@ async def main() -> None:
                         else:
                             r["empresa"] = None
                             r["enriquecimento"] = consulta["status"]
+                            if consulta.get("erro"):
+                                r["enriquecimento_erro"] = consulta["erro"]
+
+                    r.update(campos_planos(r))
 
                     # Cada item do dataset é cobrado pelo evento sintético
                     # apify-default-dataset-item ("chave decodificada").

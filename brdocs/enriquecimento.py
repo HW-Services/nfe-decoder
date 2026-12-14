@@ -1,4 +1,5 @@
-"""Enriquecimento do CNPJ do emitente com dados públicos da BrasilAPI.
+"""Enriquecimento do CNPJ do emitente com dados públicos da Receita Federal,
+consultados na BrasilAPI e, se ela falhar, na Minha Receita.
 
 Devolvemos só dados cadastrais da empresa. Ficam de fora o quadro de
 sócios, e-mail e telefone, que podem ser dados pessoais (no caso de MEI,
@@ -8,10 +9,17 @@ por exemplo), para manter o produto alinhado à LGPD.
 from __future__ import annotations
 
 import asyncio
+import logging
 
 import httpx
 
-BRASILAPI_URL = "https://brasilapi.com.br/api/cnpj/v1/{cnpj}"
+logger = logging.getLogger(__name__)
+
+# As duas fontes devolvem os mesmos nomes de campo (dados abertos da Receita)
+FONTES: list[tuple[str, str]] = [
+    ("brasilapi", "https://brasilapi.com.br/api/cnpj/v1/{cnpj}"),
+    ("minhareceita", "https://minhareceita.org/{cnpj}"),
+]
 USER_AGENT = "hw-brdocs/1.0 (+https://www.hwtechnology.com.br)"
 
 
@@ -43,7 +51,7 @@ class EnriquecedorCNPJ:
         self,
         cliente: httpx.AsyncClient | None = None,
         concorrencia: int = 3,
-        tentativas: int = 3,
+        tentativas: int = 2,
         timeout: float = 15.0,
     ) -> None:
         self._cliente = cliente or httpx.AsyncClient(
@@ -80,17 +88,44 @@ class EnriquecedorCNPJ:
             return resultado
 
     async def _buscar(self, cnpj: str) -> dict:
+        """Tenta cada fonte na ordem; a primeira que responder vence."""
+        erros: list[str] = []
+        nao_encontrado = False
+        for nome, url in FONTES:
+            resultado = await self._buscar_em(nome, url.format(cnpj=cnpj))
+            if resultado["status"] == "ok":
+                return resultado
+            if resultado["status"] == "nao_encontrado":
+                nao_encontrado = True
+            else:
+                erros.append(f"{nome}: {resultado['erro']}")
+        if nao_encontrado and not erros:
+            return {"status": "nao_encontrado", "dados": None}
+        if nao_encontrado:
+            # Uma fonte não achou e outra falhou: não dá para afirmar nada
+            erros.append("CNPJ não encontrado em pelo menos uma fonte")
+        logger.warning("Falha ao enriquecer CNPJ %s: %s", cnpj, "; ".join(erros))
+        return {"status": "erro", "dados": None, "erro": "; ".join(erros)}
+
+    async def _buscar_em(self, nome: str, url: str) -> dict:
         ultimo_erro = "sem resposta"
         for tentativa in range(self._tentativas):
             try:
                 async with self._sem:
-                    r = await self._cliente.get(BRASILAPI_URL.format(cnpj=cnpj))
+                    r = await self._cliente.get(url)
                 if r.status_code == 200:
-                    return {"status": "ok", "dados": _resumir(r.json())}
-                if r.status_code in (400, 404):
+                    dados = r.json()
+                    if dados.get("razao_social"):
+                        return {"status": "ok", "dados": _resumir(dados), "fonte": nome}
+                    ultimo_erro = "resposta sem razão social"
+                elif r.status_code in (400, 404):
                     return {"status": "nao_encontrado", "dados": None}
-                ultimo_erro = f"HTTP {r.status_code}"
+                else:
+                    ultimo_erro = f"HTTP {r.status_code}"
+                    if r.status_code in (401, 403):
+                        break  # bloqueio: tentar de novo não adianta
             except (httpx.HTTPError, ValueError) as e:
                 ultimo_erro = type(e).__name__
-            await asyncio.sleep(1.5 * (2 ** tentativa))
+            if tentativa < self._tentativas - 1:
+                await asyncio.sleep(1.5 * (2 ** tentativa))
         return {"status": "erro", "dados": None, "erro": ultimo_erro}

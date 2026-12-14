@@ -9,15 +9,16 @@
                     "chave",
                     "valida",
                     "erros",
-                    "uf",
-                    "emissao",
-                    "modelo",
+                    "uf_sigla",
+                    "ano_mes_emissao",
+                    "modelo_sigla",
                     "serie",
                     "numero",
-                    "emitente",
-                    "empresa"
-                ],
-                "flatten": ["uf", "emissao", "modelo", "emitente", "empresa"]
+                    "emitente_documento",
+                    "razao_social",
+                    "situacao_cadastral",
+                    "enriquecimento"
+                ]
             },
             "display": {
                 "component": "table",
@@ -25,14 +26,15 @@
                     "chave": { "label": "Access key", "format": "text" },
                     "valida": { "label": "Valid", "format": "boolean" },
                     "erros": { "label": "Errors", "format": "array" },
-                    "uf.sigla": { "label": "State", "format": "text" },
-                    "emissao.ano_mes": { "label": "Issued (year-month)", "format": "text" },
-                    "modelo.sigla": { "label": "Model", "format": "text" },
+                    "uf_sigla": { "label": "State", "format": "text" },
+                    "ano_mes_emissao": { "label": "Issued", "format": "text" },
+                    "modelo_sigla": { "label": "Model", "format": "text" },
                     "serie": { "label": "Series", "format": "number" },
                     "numero": { "label": "Number", "format": "number" },
-                    "emitente.formatado": { "label": "Issuer CNPJ", "format": "text" },
-                    "empresa.razao_social": { "label": "Legal name", "format": "text" },
-                    "empresa.situacao_cadastral": { "label": "Registry status", "format": "text" }
+                    "emitente_documento": { "label": "Issuer", "format": "text" },
+                    "razao_social": { "label": "Legal name", "format": "text" },
+                    "situacao_cadastral": { "label": "Registry status", "format": "text" },
+                    "enriquecimento": { "label": "Lookup", "format": "text" }
                 }
             }
         }

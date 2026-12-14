@@ -10,7 +10,7 @@ Supports the **alphanumeric CNPJ**: keys whose issuer CNPJ contains letters are 
 - **Validates** the key and explains why it is invalid: wrong check digit, invalid issuer CNPJ, nonexistent state code, invalid or future month, number zero.
 - **Supports** NF-e (55), NFC-e (65), CT-e (57), CT-e OS (67), MDF-e (58), CF-e SAT (59, with its own layout), NFCom (62), BP-e (63), GTV-e (64) and NF3e (66).
 - **Accepts messy input**: spaces, dots, lower case, the XML `Id` prefix (`NFe3524...`) and NFC-e QR Code URLs.
-- **Enriches** the issuer CNPJ (optional) with legal name, trade name, registry status, main activity (CNAE), legal nature, size, city and state, from public Brazilian registry data (BrasilAPI).
+- **Enriches** the issuer CNPJ (optional) with legal name, trade name, registry status, main activity (CNAE), legal nature, size, city and state, from public Brazilian registry data (BrasilAPI, with Minha Receita as fallback).
 
 ## Use cases
 
