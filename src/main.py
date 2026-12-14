@@ -96,7 +96,11 @@ async def main() -> None:
                         consulta = consultas[cnpj]
                         if consulta["status"] == "ok" and cnpj not in cnpjs_cobrados:
                             cobranca = await Actor.charge(event_name=EVENTO_CNPJ)
-                            if cobranca.charged_count > 0:
+                            # Sem preço por evento configurado (actor ainda não
+                            # monetizado, ou rodado pelo dono) o SDK devolve
+                            # charged_count == 0 sem limite atingido: os dados
+                            # devem ser entregues. Só o limite de gasto os bloqueia.
+                            if cobranca.charged_count > 0 or not cobranca.event_charge_limit_reached:
                                 cnpjs_cobrados.add(cnpj)
                                 resumo["cnpjs_enriquecidos"] += 1
                         if consulta["status"] == "ok" and cnpj in cnpjs_cobrados:
