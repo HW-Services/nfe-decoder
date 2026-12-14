@@ -1,0 +1,4 @@
+-r requirements-actor.txt
+-r requirements-api.txt
+pytest>=8
+pytest-asyncio>=0.23

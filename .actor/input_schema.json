@@ -1,0 +1,32 @@
+{
+    "title": "NF-e access key decoder input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "chaves": {
+            "title": "Access keys (chaves de acesso)",
+            "type": "array",
+            "description": "One 44-character access key per item. Spaces, dots, the XML prefix (e.g. 'NFe3524...') and NFC-e QR Code URLs are accepted.",
+            "editor": "stringList",
+            "prefill": ["35261133000167000101550010001234561123456788"]
+        },
+        "textoComChaves": {
+            "title": "Paste keys as text",
+            "type": "string",
+            "description": "Optional. Paste a column from a spreadsheet: one key per line.",
+            "editor": "textarea"
+        },
+        "enriquecerCnpj": {
+            "title": "Enrich issuer CNPJ with public company data",
+            "type": "boolean",
+            "description": "Adds legal name, trade name, registration status, main activity (CNAE), city and state from public Brazilian registry data (BrasilAPI). Charged once per distinct CNPJ.",
+            "default": true
+        },
+        "apenasValidas": {
+            "title": "Only output valid keys",
+            "type": "boolean",
+            "description": "Skip invalid keys instead of returning them with the list of errors. Skipped keys are not charged.",
+            "default": false
+        }
+    }
+}

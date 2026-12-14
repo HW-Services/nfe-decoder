@@ -1,0 +1,40 @@
+{
+    "actorSpecification": 1,
+    "fields": {},
+    "views": {
+        "overview": {
+            "title": "Overview",
+            "transformation": {
+                "fields": [
+                    "chave",
+                    "valida",
+                    "erros",
+                    "uf",
+                    "emissao",
+                    "modelo",
+                    "serie",
+                    "numero",
+                    "emitente",
+                    "empresa"
+                ],
+                "flatten": ["uf", "emissao", "modelo", "emitente", "empresa"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "chave": { "label": "Access key", "format": "text" },
+                    "valida": { "label": "Valid", "format": "boolean" },
+                    "erros": { "label": "Errors", "format": "array" },
+                    "uf.sigla": { "label": "State", "format": "text" },
+                    "emissao.ano_mes": { "label": "Issued (year-month)", "format": "text" },
+                    "modelo.sigla": { "label": "Model", "format": "text" },
+                    "serie": { "label": "Series", "format": "number" },
+                    "numero": { "label": "Number", "format": "number" },
+                    "emitente.formatado": { "label": "Issuer CNPJ", "format": "text" },
+                    "empresa.razao_social": { "label": "Legal name", "format": "text" },
+                    "empresa.situacao_cadastral": { "label": "Registry status", "format": "text" }
+                }
+            }
+        }
+    }
+}
