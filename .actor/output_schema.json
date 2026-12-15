@@ -1,0 +1,19 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "NF-e access key decoder output",
+    "description": "Decoded and validated Brazilian electronic invoice access keys, one item per key, plus a run summary.",
+    "properties": {
+        "results": {
+            "type": "string",
+            "title": "Decoded access keys",
+            "description": "One item per access key: validity, errors, state, issue month, model, series, number, issuer CNPJ and optional public company data.",
+            "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+        },
+        "summary": {
+            "type": "string",
+            "title": "Run summary",
+            "description": "Counts of keys received, delivered, valid and invalid, and of CNPJs enriched.",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+        }
+    }
+}
