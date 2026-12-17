@@ -3,7 +3,7 @@
     "name": "nfe-access-key-decoder",
     "title": "Brazil NF-e Access Key Decoder & Validator (chave de acesso)",
     "description": "Decode and validate Brazilian electronic invoice access keys (NF-e, NFC-e, CT-e, MDF-e, CF-e SAT): state, issue month, issuer CNPJ, model, series, number and check digit. Supports the new alphanumeric CNPJ and enriches the issuer with public company data.",
-    "version": "1.3",
+    "version": "1.4",
     "buildTag": "latest",
     "input": "./input_schema.json",
     "dockerfile": "./Dockerfile",

@@ -114,6 +114,12 @@ async def main() -> None:
                             r["enriquecimento"] = consulta["status"]
                             if consulta.get("erro"):
                                 r["enriquecimento_erro"] = consulta["erro"]
+                    elif enriquecer and "enriquecimento" not in r:
+                        # Chave inválida ou emitente pessoa física: não há o que consultar
+                        r["empresa"] = None
+                        r["enriquecimento"] = (
+                            "chave_invalida" if not r["valida"] else "nao_aplicavel"
+                        )
 
                     r.update(campos_planos(r))
 
